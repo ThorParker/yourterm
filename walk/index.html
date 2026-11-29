@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>South Bank walk · today</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<style>
+  :root{--ink:#1a1a1a;--soft:#5b5b5b;--line:#e6e2da;--bg:#faf8f4;--card:#fff;--go:#1f7a4d;--warn:#b26a00;--stop:#a33;--acc:#1b4f8a}
+  *{box-sizing:border-box}
+  body{margin:0;font:18px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink);background:var(--bg)}
+  header{padding:18px 16px 8px}
+  h1{font-size:26px;margin:0 0 4px}
+  .sub{color:var(--soft);font-size:16px}
+  .now{font-weight:600}
+  .bar{display:flex;gap:8px;flex-wrap:wrap;padding:8px 16px}
+  .btn{display:inline-block;border:0;border-radius:12px;padding:12px 16px;font:600 17px system-ui,sans-serif;background:var(--acc);color:#fff;text-decoration:none;cursor:pointer}
+  .btn.alt{background:#fff;color:var(--acc);border:2px solid var(--acc)}
+  #where{margin:6px 16px 0;padding:12px 14px;border-radius:12px;background:#eef4fb;display:none}
+  #map{height:300px;margin:12px 16px;border-radius:14px;border:1px solid var(--line)}
+  h2{font-size:20px;margin:22px 16px 8px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;margin:10px 16px;padding:14px}
+  .card.near{border:3px solid var(--acc)}
+  .top{display:flex;align-items:baseline;gap:10px}
+  .num{flex:none;width:30px;height:30px;border-radius:50%;background:var(--ink);color:#fff;display:inline-flex;align-items:center;justify-content:center;font-weight:700;font-size:15px}
+  .name{font-weight:700;font-size:19px}
+  .st{font-weight:600;font-size:16px;margin:6px 0 2px}
+  .open{color:var(--go)} .soon{color:var(--warn)} .shut{color:var(--stop)}
+  .meta{color:var(--soft);font-size:16px}
+  .dist{font-size:16px;color:var(--acc);font-weight:600;margin-top:4px}
+  .card .btn{margin-top:10px;padding:10px 14px;font-size:16px}
+  .walk{color:var(--soft);font-size:15px;margin:2px 16px 2px 58px}
+  .tl{list-style:none;margin:0 16px;padding:0}
+  .tl li{display:flex;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}
+  .tl .t{flex:none;width:64px;font-weight:700}
+  .tl li.past{opacity:.4}
+  .tips{margin:0 16px 30px;padding-left:20px}
+  .tips li{margin:6px 0}
+  footer{color:var(--soft);font-size:14px;padding:0 16px 40px}
+</style>
+</head>
+<body>
+<header>
+  <h1>South Bank walk</h1>
+  <div class="sub">Waterloo to Borough Market, along the river. About 3 km, flat. <span class="now" id="clock"></span></div>
+</header>
+
+<div class="bar">
+  <button class="btn" id="locate">Where am I?</button>
+  <a class="btn alt" id="route" target="_blank" rel="noopener">Whole walk in Google Maps</a>
+</div>
+<div id="where"></div>
+
+<div id="map"></div>
+
+<h2>Coming up today</h2>
+<ul class="tl" id="timeline"></ul>
+
+<h2>The stops, in order</h2>
+<div id="stops"></div>
+
+<h2>Good to know</h2>
+<ul class="tips">
+  <li><b>Tired?</b> OXO Tower (stop 3) is a good place to stop. From there it is a short taxi ride on to Borough Market.</li>
+  <li><b>Toilets:</b> Tate Modern (free, every floor, lifts) and Borough Market (in the Market Hall).</li>
+  <li><b>Sit down:</b> Tate Modern has benches throughout. Southwark Cathedral Cafe is indoors, near the end.</li>
+  <li><b>Food:</b> ask at stalls for "not spicy, no chilli". Hot chocolate at the Winter Market.</li>
+  <li><b>Rain:</b> go inside Tate Modern, or the cathedral and Borough Market hall.</li>
+  <li><b>Dark from about 4pm.</b> The Winter Light trail by the Southbank Centre is at its best then.</li>
+</ul>
+
+<footer>Opening times are from each place's own website, read 26 to 29 Nov 2026. Times marked "about" are not confirmed. Check before paying for anything.</footer>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+const TODAY = "2026-11-29"; // Sunday
+// o/c = open/close "HH:MM"; null = always open (outdoor)
+const STOPS = [
+ {n:"Waterloo station", la:51.5031, lo:-0.1132, o:null, c:null, d:"Start here. Follow signs to the South Bank and the river.", next:"9 min to stop 2"},
+ {n:"Southbank Centre: Winter Market", la:51.5065, lo:-0.1170, o:"11:00", c:"22:00", d:"Christmas chalets, hot chocolate, street food. Free to walk round. Winter Light trail here too, best after dark.", next:"15 min to stop 3, past the National Theatre and Gabriel's Wharf"},
+ {n:"OXO Tower", la:51.5081, lo:-0.1087, o:"11:00", c:"18:00", about:true, d:"Free viewing gallery on floor 8 (lift), about 11:00 to 18:00. Small design shops below. Good place to stop if tired.", next:"14 min to stop 4"},
+ {n:"Tate Modern", la:51.5076, lo:-0.0994, o:"10:00", c:"18:00", last:"17:30", d:"Free. Lifts, toilets on every floor, benches throughout. Last entry 17:30.", next:"4 min to stop 5"},
+ {n:"Shakespeare's Globe", la:51.5081, lo:-0.0972, o:"10:00", c:"17:00", d:"See it from outside. Shop open 10:00 to 17:00. Swan Bar and Restaurant 11:30 to 20:45 (sit down).", next:"11 min to stop 6, along Bankside and Clink Street"},
+ {n:"The Clink Prison Museum", la:51.5073, lo:-0.0921, o:"10:00", c:"18:00", last:"17:30", d:"Old prison museum, dark and spooky. Adult £10. Not step-free: fine to look from the street.", next:"1 min to stop 7"},
+ {n:"Golden Hinde", la:51.5074, lo:-0.0903, o:"10:00", c:"17:00", last:"16:30", d:"Full-size copy of Drake's ship. Best seen from the quay. Boarding £6, steep steps inside.", next:"3 min to stop 8"},
+ {n:"Southwark Cathedral", la:51.5061, lo:-0.0897, o:"08:30", c:"17:00", d:"Free. Best visiting today 12:30 to 15:00 and 16:00 to 17:00. Cafe indoors 09:30 to 16:00.", next:"4 min to stop 9"},
+ {n:"Borough Market", la:51.5055, lo:-0.0910, o:"10:00", c:"16:00", about:true, d:"Food market, open Sundays, about 10:00 to 16:00. Toilets in the Market Hall. Not all stalls open every day. Limited seats.", next:"London Bridge station is 8 min away"}
+];
+const EVENTS = [
+ {t:"17:00", e:"18:00", n:"Advent Carol Service", v:"St Magnus the Martyr, by London Bridge", la:51.5094, lo:-0.0866, u:"https://www.stmagnusmartyr.org.uk/advent-carol-service-date-time-sunday-29-november-2026-from-500-pm-600-pm/"},
+ {t:"16:00", e:null, n:"Dark: Winter Light trail at its best", v:"Southbank Centre riverside", la:51.5065, lo:-0.1170}
+];
+
+const toMin = s => { const [h,m]=s.split(":").map(Number); return h*60+m; };
+function ukNow(){
+  const p = new Intl.DateTimeFormat("en-GB",{timeZone:"Europe/London",hour:"2-digit",minute:"2-digit",year:"numeric",month:"2-digit",day:"2-digit",hourCycle:"h23"}).formatToParts(new Date());
+  const g = k => p.find(x=>x.type===k).value;
+  return {date:`${g("year")}-${g("month")}-${g("day")}`, min:+g("hour")*60+ +g("minute"), hm:`${g("hour")}:${g("minute")}`};
+}
+function status(s, now){
+  if(!s.o) return {cls:"open", txt:"Open all day"};
+  const o=toMin(s.o), c=toMin(s.c), a=s.about?"about ":"";
+  if(now.min < o) return {cls:"soon", txt:`Opens ${a}${s.o}`};
+  if(now.min >= c) return {cls:"shut", txt:`Closed now (shut ${a}${s.c})`};
+  const lim = s.last ? toMin(s.last) : c;
+  if(lim - now.min <= 45) return {cls:"soon", txt:`Closing soon: ${s.last?"last entry "+s.last:"shuts "+a+s.c}`};
+  return {cls:"open", txt:`Open now, until ${a}${s.c}`};
+}
+const dirUrl = (la,lo) => `https://www.google.com/maps/dir/?api=1&destination=${la},${lo}&travelmode=walking`;
+function metres(a,b,c,d){const R=6371000,r=Math.PI/180,x=(d-b)*r*Math.cos((a+c)/2*r),y=(c-a)*r;return Math.sqrt(x*x+y*y)*R;}
+const walkMin = m => Math.max(1, Math.round(m*1.2/50)); // slow pace, 50 m a minute, path 1.2 x straight line
+
+let here=null;
+function render(){
+  const now = ukNow(), notToday = now.date !== TODAY;
+  document.getElementById("clock").textContent = notToday ? "" : `· Now ${now.hm}`;
+  // stops
+  let nearest=-1, best=1e9;
+  if(here) STOPS.forEach((s,i)=>{const m=metres(here[0],here[1],s.la,s.lo); s._m=m; if(m<best){best=m;nearest=i;}});
+  document.getElementById("stops").innerHTML = STOPS.map((s,i)=>{
+    const st = notToday ? {cls:"",txt:""} : status(s,now);
+    const dist = here ? `<div class="dist">${s._m<120?"You are here":walkMin(s._m)+" min walk from you"}</div>` : "";
+    return `<div class="card${i===nearest?" near":""}" id="s${i}">
+      <div class="top"><span class="num">${i+1}</span><span class="name">${s.n}</span></div>
+      <div class="st ${st.cls}">${st.txt}</div>
+      <div class="meta">${s.d}</div>${dist}
+      <a class="btn" target="_blank" rel="noopener" href="${dirUrl(s.la,s.lo)}">Directions</a>
+    </div>` + (i<STOPS.length-1?`<div class="walk">↓ ${s.next}</div>`:`<div class="walk">${s.next}</div>`);
+  }).join("");
+  // timeline: openings, closings, events, still to come today
+  const items=[];
+  STOPS.forEach(s=>{ if(s.o){ items.push({t:s.o,x:`${s.n} opens`}); items.push({t:s.last||s.c,x:s.last?`${s.n}: last entry`:`${s.n} shuts`}); }});
+  EVENTS.forEach(e=>items.push({t:e.t,x:`<b>${e.n}</b>, ${e.v}${e.e?" (to "+e.e+")":""}${e.u?` · <a href="${e.u}" target="_blank" rel="noopener">details</a>`:""}`}));
+  items.sort((a,b)=>toMin(a.t)-toMin(b.t));
+  document.getElementById("timeline").innerHTML = items.map(it=>{
+    const past = !notToday && toMin(it.t) < now.min;
+    return `<li class="${past?"past":""}"><span class="t">${it.t}</span><span>${it.x}</span></li>`;
+  }).join("");
+  // where box
+  const w=document.getElementById("where");
+  if(here){ w.style.display="block";
+    const s=STOPS[nearest];
+    w.innerHTML = best<120 ? `You are at <b>stop ${nearest+1}: ${s.n}</b>.` : `Nearest stop: <b>${nearest+1}. ${s.n}</b>, about ${walkMin(best)} min walk. <a href="#s${nearest}">Show it</a>`;
+  }
+}
+
+// map
+const map=L.map("map",{scrollWheelZoom:false}).setView([51.5068,-0.1030],14);
+L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,attribution:"© OpenStreetMap"}).addTo(map);
+L.polyline(STOPS.map(s=>[s.la,s.lo]),{color:"#1b4f8a",weight:5,opacity:.7}).addTo(map);
+STOPS.forEach((s,i)=>L.marker([s.la,s.lo],{icon:L.divIcon({className:"",html:`<span class="num">${i+1}</span>`,iconSize:[30,30],iconAnchor:[15,15]})}).addTo(map).bindPopup(`<b>${i+1}. ${s.n}</b>`).on("click",()=>document.getElementById("s"+i).scrollIntoView({behavior:"smooth",block:"center"})));
+EVENTS.filter(e=>e.u).forEach(e=>L.circleMarker([e.la,e.lo],{radius:9,color:"#b26a00",fillOpacity:.8}).addTo(map).bindPopup(`<b>${e.t}</b> ${e.n}`));
+map.fitBounds(STOPS.map(s=>[s.la,s.lo]),{padding:[20,20]});
+let dot=null;
+
+document.getElementById("locate").onclick=()=>{
+  if(!navigator.geolocation){alert("Location is not available on this phone.");return;}
+  document.getElementById("locate").textContent="Finding you…";
+  navigator.geolocation.watchPosition(p=>{
+    here=[p.coords.latitude,p.coords.longitude];
+    document.getElementById("locate").textContent="Where am I? (on)";
+    if(!dot){dot=L.circleMarker(here,{radius:9,color:"#fff",weight:3,fillColor:"#1a73e8",fillOpacity:1}).addTo(map);map.setView(here,15);} else dot.setLatLng(here);
+    render();
+  },()=>{document.getElementById("locate").textContent="Where am I?";alert("Could not get your location. Check location is allowed for this page.");},{enableHighAccuracy:true,maximumAge:30000});
+};
+
+const o=STOPS[0], d=STOPS[STOPS.length-1], wp=STOPS.slice(1,-1).map(s=>`${s.la},${s.lo}`).join("|");
+document.getElementById("route").href=`https://www.google.com/maps/dir/?api=1&origin=${o.la},${o.lo}&destination=${d.la},${d.lo}&waypoints=${encodeURIComponent(wp)}&travelmode=walking`;
+
+render(); setInterval(render,60000);
+</script>
+</body>
+</html>
