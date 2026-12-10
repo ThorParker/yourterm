@@ -6,7 +6,8 @@
 <title>YourTerm</title>
 <meta name="description" content="Events in London, next 7 days.">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Crect width=%22100%22 height=%22100%22 rx=%2222%22 fill=%22%23111827%22/%3E%3Cg transform=%22translate%288.667 8.667%29 scale%280.16146%29%22%3E%3Cpath fill=%22%23FFFFFF%22 d=%22M288 64H96Q64 64 64 96V416Q64 448 96 448H416Q448 448 448 416V256Q448 224 416 224H288V160H224V256Q224 288 256 288H384V384H128V128H288Z%22/%3E%3Cpath fill=%22%23FFFFFF%22 d=%22M384 64H448V128H384Z%22/%3E%3C/g%3E%3C/svg%3E">
-<script>(function(){var r=document.documentElement,v='phone';try{if(localStorage.getItem('yt-view')==='"full"')v='full';}catch(x){}
+<script>try{(function(){var s=history.state;if(s&&(s.flt||s.fs||s.sh||s.map||s.mc))history.replaceState(null,'',location.href);})();}catch(x){}
+(function(){var r=document.documentElement,v='phone';try{if(localStorage.getItem('yt-view')==='"full"')v='full';}catch(x){}
 var def=(window.YT_DEF_CITY==='cambridge'||window.YT_DEF_CITY==='oxford')?window.YT_DEF_CITY:'london';
 if(def==='london'&&('c9ffb5e87c'===''||window.YT_LDN_OFF===true))def='cambridge';
 window.YT_DEF_CITY=def;
@@ -3371,7 +3372,7 @@ function goTab6(t){var h=location.hash.slice(1), cur6=tabOf6(h), tgt=t==='events
   location.replace(location.pathname+location.search+'#'+tgt);}
 function fltSync6(){var S=st6(), on=anyF();if(full()||sheetsOpen()||location.hash.slice(1))return;var hs=history.state||{};
   if(on&&!hs.flt&&!hs.fs&&!hs.sh&&!hs.mc){try{history.pushState({flt:1},'');S.flt=true;}catch(x){}}
-  else if(!on&&hs.flt){S.flt=false;try{history.back();}catch(x){}}}
+  else if(!on&&hs.flt){if(S.flt){S.flt=false;try{history.back();}catch(x){}}else{try{history.replaceState(null,'');}catch(x){}}}}
 function applyFilter(){applyFilter0();dlySearch6();fltSync6();}
 function ntRender(){ntRender0();if(location.hash.slice(1)==='newintown')ntNav6();}
 function clearAll6(){FX={w:[],t:[],who:[],m:[]};FY=false;SQ='';var q=document.getElementById('q');if(q)q.value='';var S=st6();if(S.near.on){S.near.on=false;rebuildList();}else{applyFilter0();fltSync6();}}
