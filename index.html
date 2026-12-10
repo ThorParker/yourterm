@@ -1891,7 +1891,7 @@ html[data-theme="dark"] #mcnt11, html[data-theme="dark"] #leg11.open, html[data-
 #one6 { padding-top:6px; } #list.filtering #one6 .dbar { display:grid; }
 #one6 .dbar small { color:var(--ink-2); font-weight:500; }
 #list.mapmode #one6, #list.fymode #one6, #list.ntmode #one6, #list.nearnone7 #one6 { display:none !important; }
-</style></head>
+</style><style>/* 10 Dec 2026: off-screen days and rows skip layout */#days .day{content-visibility:auto;contain-intrinsic-size:auto 1200px;}#days .card[data-card]{content-visibility:auto;contain-intrinsic-size:auto 96px;}</style></head>
 <body data-s="list">
 <div class="stage">
 <div class="stagetop"><span class="brand"><svg class="mark" viewBox="0 0 100 100" aria-hidden="true" focusable="false"><rect width="100" height="100" rx="22" fill="#111827"/><g transform="translate(8.667 8.667) scale(0.16146)"><path fill="#FFFFFF" d="M288 64H96Q64 64 64 96V416Q64 448 96 448H416Q448 448 448 416V256Q448 224 416 224H288V160H224V256Q224 288 256 288H384V384H128V128H288Z"/><path fill="#FFFFFF" d="M384 64H448V128H384Z"/></g></svg><span>YourTerm</span></span><span class="vt" role="group" aria-label="View"><button type="button" data-view-set="phone">Phone view</button><button type="button" data-view-set="full">Full view</button></span></div>
@@ -2800,7 +2800,7 @@ function planFromHash(h){var p=h.slice(5).split(','), d=p[0];if(!/^\d{4}-\d{2}-\
 function fxToggle(g,k){var L=FX[g], i=L.indexOf(k); if(i<0){L.push(k);logOnce('filter',g+':'+k);}else L.splice(i,1); if(g==='t')FY=false; applyFilter();}
 function fxClear(){FX={w:[],t:[],who:[],m:[]};FY=false;applyFilter();}
 function fsOpen(){var f=document.getElementById('fsheet');return !full()&&!f.hidden;}
-function openFS(){if(full())return;chips();openSheet('fsheet');logOnce('filter','sheet_open');try{history.pushState({fs:1},'');}catch(x){}}
+function openFS(){if(full())return;window.__fso=1;try{chips();}finally{window.__fso=0;}openSheet('fsheet');logOnce('filter','sheet_open');try{history.pushState({fs:1},'');}catch(x){}}
 window.addEventListener('popstate',function(){SHN=0;if(fsOpen()){document.getElementById('fsheet').hidden=true;if(lastFocus&&lastFocus.focus)lastFocus.focus({preventScroll:true});}
   [].forEach.call(document.querySelectorAll('.sheet:not(#fsheet)'),function(x){x.hidden=true;});mapPop();});
 var MEM=lget('yt-member',[]); if(!Array.isArray(MEM))MEM=[];
@@ -3238,7 +3238,7 @@ function chips60(){
   document.getElementById('quick').innerHTML=q;
   var n=nF(), fo=document.querySelector('[data-fopen]'); document.getElementById('fbn').textContent=n?String(n):'';fo.classList.toggle('on',!!n);
   fo.setAttribute('aria-label',n?'Filters, '+n+' on':'Filters');
-  document.getElementById('fg-w').innerHTML=Object.keys(GN.w).map(function(k){return opt('w',k);}).join('');
+  if(full()||fsOpen()||window.__fso){document.getElementById('fg-w').innerHTML=Object.keys(GN.w).map(function(k){return opt('w',k);}).join('');
   var t=interests.length?'<button class="tag" type="button" data-tag="__fy" aria-pressed="'+FY+'">For you</button>':'';
   document.getElementById('tags').innerHTML=t+TAGSHOW.map(function(x){return opt('t',x,' data-tag="'+esc(x)+'"');}).join('');
   var st=document.getElementById('subtags'); st.innerHTML=SPSHOW.map(function(x){return opt('t',x,' data-tag="'+esc(x)+'"');}).join('');
@@ -3247,7 +3247,7 @@ function chips60(){
   document.getElementById('fg-m').innerHTML=Object.keys(GN.m).filter(function(k){return k!=='inp'&&k!=='onl';}).map(function(k){return opt('m',k);}).join('');
   fgNear7();
   var dsw=document.querySelector('[data-dsw]');if(dsw){dsw.setAttribute('aria-pressed',String(S.don));dsw.hidden=!(typeof DAILY!=='undefined'&&DAILY&&DAILY.length);}
-  var NN=cnt(); document.getElementById('fshow').textContent='Show '+NN+' event'+(NN==1?'':'s');
+  var NN=cnt(); document.getElementById('fshow').textContent='Show '+NN+' event'+(NN==1?'':'s');}
   var X='<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>', a='';
   ['w','t','who','m'].forEach(function(g){FX[g].forEach(function(k){if(g==='w'&&(k==='now'||k==='ton'||k==='wkd'))return;a+='<button class="ach" type="button" data-rm="'+g+':'+esc(k)+'" aria-label="Remove '+esc(lab(g,k))+'">'+esc(lab(g,k))+X+'</button>';});});
   var ab=document.getElementById('actbar'); ab.innerHTML=a?a+'<button class="aclr" type="button" data-fclear>Clear all</button>':''; ab.hidden=!a;
