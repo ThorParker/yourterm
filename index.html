@@ -3850,4 +3850,53 @@ days.addEventListener('click',function(e){var b=e.target.closest&&e.target.close
 go();
 })();
 </script>
+<!-- yt-drag hotfix 10 Dec 2026: mouse drag-to-scroll, desktop only (mouse + hover). Phones and tablets are untouched. -->
+<style>html.yt-dragging,html.yt-dragging *{cursor:grabbing!important;-webkit-user-select:none!important;user-select:none!important}</style>
+<script>
+(function(){
+  try{ if(!(window.matchMedia&&window.matchMedia('(hover: hover) and (pointer: fine)').matches))return; }catch(e){return;}
+  var down=false,moved=false,axis=null,sx=0,sy=0,start=0,src=null,tgt=null;
+  function scroller(n,dir){
+    for(;n&&n!==document.documentElement&&n!==document.body;n=n.parentElement){
+      var s=getComputedStyle(n);
+      if(dir==='x'&&/(auto|scroll)/.test(s.overflowX)&&n.scrollWidth>n.clientWidth+4)return n;
+      if(dir==='y'&&/(auto|scroll)/.test(s.overflowY)&&n.scrollHeight>n.clientHeight+4)return n;
+    }
+    return null;
+  }
+  document.addEventListener('mousedown',function(e){
+    if(e.button!==0)return;
+    var t=e.target;
+    if(t.closest&&t.closest('.leaflet-container,input,textarea,select,[contenteditable="true"]'))return; /* the map drags itself; sliders and text boxes keep working */
+    down=true;moved=false;axis=null;sx=e.clientX;sy=e.clientY;src=t;tgt=null;
+  },true);
+  document.addEventListener('mousemove',function(e){
+    if(!down)return;
+    if(e.buttons===0){down=false;document.documentElement.classList.remove('yt-dragging');return;}
+    var dx=e.clientX-sx,dy=e.clientY-sy;
+    if(!axis){
+      if(Math.abs(dx)<6&&Math.abs(dy)<6)return;
+      axis=Math.abs(dx)>Math.abs(dy)?'x':'y';
+      tgt=scroller(src,axis);
+      if(!tgt){ if(axis==='y'){tgt=window;} else {down=false;return;} }
+      start=(tgt===window)?window.scrollY:(axis==='x'?tgt.scrollLeft:tgt.scrollTop);
+      moved=true;document.documentElement.classList.add('yt-dragging');
+    }
+    if(tgt===window)window.scrollTo(0,start-dy);else if(axis==='x')tgt.scrollLeft=start-dx;else tgt.scrollTop=start-dy;
+    e.preventDefault();
+  },true);
+  function up(){
+    if(!down)return;down=false;document.documentElement.classList.remove('yt-dragging');
+    if(moved){ /* a drag must not also count as a click on the row under the mouse */
+      var kill=function(ev){ev.stopPropagation();ev.preventDefault();};
+      document.addEventListener('click',kill,true);
+      setTimeout(function(){document.removeEventListener('click',kill,true);},0);
+    }
+  }
+  document.addEventListener('dragstart',function(e){if(down)e.preventDefault();},true); /* stop the browser's own drag-a-link/picture taking over */
+  document.addEventListener('selectstart',function(e){if(down&&moved)e.preventDefault();},true);
+  document.addEventListener('mouseup',up,true);
+  window.addEventListener('blur',up);
+})();
+</script>
 </body></html>
