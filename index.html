@@ -1907,7 +1907,7 @@ html[data-theme="dark"] #mcnt11, html[data-theme="dark"] #leg11.open, html[data-
 <div class="fbody">
 <section class="fgrp" aria-labelledby="fgh-w"><h3 id="fgh-w">When</h3><div class="fopts" id="fg-w" role="group" aria-labelledby="fgh-w"></div></section>
 <section class="fgrp" aria-labelledby="fgh-t"><h3 id="fgh-t">What</h3><div class="fopts" id="tags" role="group" aria-labelledby="fgh-t"></div><h4 class="fsub" id="fgh-sp">Sport</h4><div class="fopts" id="subtags" role="group" aria-labelledby="fgh-sp"></div></section>
-<section class="fgrp" aria-labelledby="fgh-who"><h3 id="fgh-who">Who can go</h3><div class="fopts" id="fg-who" role="group" aria-labelledby="fgh-who"></div></section>
+<section class="fgrp" aria-labelledby="fgh-who" style="display:none"><h3 id="fgh-who">Who can go</h3><div class="fopts" id="fg-who" role="group" aria-labelledby="fgh-who"></div></section>
 <section class="fgrp" aria-labelledby="fgh-n"><h3 id="fgh-n">How far</h3><div class="fopts" id="fg-near" role="group" aria-labelledby="fgh-n"></div></section>
 <section class="fgrp" id="fgs-io" aria-labelledby="fgh-io" hidden><h3 id="fgh-io">In person or online</h3><div class="fopts" id="fg-io" role="group" aria-labelledby="fgh-io"></div></section>
 <section class="fgrp" aria-labelledby="fgh-m"><h3 id="fgh-m">More</h3><div class="fopts" id="fg-m" role="group" aria-labelledby="fgh-m"></div><button class="swrow6" type="button" data-dsw aria-pressed="true"><span><b>Open every day</b><small>Fairs, markets, exhibitions</small></span><i class="sw6"></i></button><button class="swrow6" type="button" data-ssw aria-pressed="true"><span><b>Places on the map</b><small>Coffee, pubs, museums</small></span><i class="sw6"></i></button></section>
@@ -2161,7 +2161,7 @@ function dhead(s,n,c,hid){var d=new Date(s.slice(0,10)+'T00:00'), wd=d.toLocaleD
 function rel(s){var n=dayN(s);return n<=0?'Today':n==1?'Tomorrow':'In '+n+' days';}
 function endT(e){return (!e.ad&&e.s.length>10&&e.e&&e.e.length>10&&e.e>e.s&&e.e.slice(0,10)==e.s.slice(0,10))?e.e.slice(11,16):'';}
 function short(v){return v?v.split(',')[0]:'';}
-function evEnd(e){if(e.e&&e.e.length>10&&e.e>e.s)return e.e;var d=new Date(+e.s.slice(0,4),+e.s.slice(5,7)-1,+e.s.slice(8,10),+e.s.slice(11,13),+e.s.slice(14,16)+180);return iso(d)+'T'+pad(d.getHours())+':'+pad(d.getMinutes());}
+function evEnd(e){if(e.e&&e.e.length>10&&e.e>e.s)return e.e;var d=new Date(+e.s.slice(0,4),+e.s.slice(5,7)-1,+e.s.slice(8,10),+e.s.slice(11,13),+e.s.slice(14,16)+90);return iso(d)+'T'+pad(d.getHours())+':'+pad(d.getMinutes());}
 function over(e){if(e.ad||e.tu||e.s.length<=10)return dayN(e.s)<0;return evEnd(e)<nowS;}
 function going(e){return !e.ad&&!e.tu&&e.s.length>10&&e.s<=nowS&&!over(e);}
 function svBtn(e){var on=saved.indexOf(e.id)>=0;return '<button class="sv" type="button" data-sv="'+e.id+'" aria-pressed="'+on+'" aria-label="'+(on?'Saved: ':'Save: ')+esc(e.t)+'">'+BM+'</button>';}
@@ -2531,7 +2531,7 @@ function gOK(e,g,L){if(!L.length)return true;
   return L.every(function(k){return moreOK(e,k);});}
 function eHayS(e){return e._hs||(e._hs=norm(e.t+' '+(e.o||'')+' '+(e.g||[]).join(' ')+' '+(e.sp||'')+' '+(e.w||'')+' '+(e.sub||'')));}
 function sqOK0(e){if(!SQ)return true;var hay=eHay(e);return qWords().every(function(w){return wIn(w.length<=2?eHayS(e):hay,w);});}
-function match(e){return gOK(e,'w',FX.w)&&gOK(e,'t',FX.t)&&gOK(e,'who',FX.who)&&gOK(e,'m',FX.m)&&sqOK(e);}
+function match(e){if(FX.who.length)FX.who.length=0;return gOK(e,'w',FX.w)&&gOK(e,'t',FX.t)&&gOK(e,'who',FX.who)&&gOK(e,'m',FX.m)&&sqOK(e);}
 function nF(){return FX.w.length+FX.t.length+FX.who.length+FX.m.length;}
 function anyF(){return !!(nF()||SQ);}
 var POOL=[]; function pool(){POOL=[];document.querySelectorAll('#list .day').forEach(function(d){var n=+d.id.slice(1);
@@ -4026,7 +4026,7 @@ function savedToast10(){var el=document.getElementById('toast');
 function run(){var s=document.createElement('script');s.text=document.getElementById('ytmain').text;document.body.appendChild(s);}
 if(window.YT_CITY!=='oxford'&&window.YT_CITY!=='london'){run();return;}
 var LN=window.YT_CITY==='london', CN=LN?'London':'Oxford';
-var days=document.getElementById('days'), V=LN?'c9ffb5e87c':'b40f77bc03', lb=document.querySelector('[data-loc]');
+var days=document.getElementById('days'), V=LN?'cdc80590be':'b3c9d9af18', lb=document.querySelector('[data-loc]');
 if(lb)lb.setAttribute('aria-label','Location: '+CN);
 function show(h){days.innerHTML=h;}
 function back(){try{localStorage.setItem('yt-city','"cambridge"');}catch(x){}try{var u=new URL(location.href),sp=u.searchParams;sp.delete('city');if(window.YT_DEF_CITY!=='cambridge')sp.set('city','cambridge');var q=sp.toString();location.assign(u.pathname+(q?'?'+q:''));}catch(x){location.reload();}}
